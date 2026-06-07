@@ -12,6 +12,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import javax.annotation.Nullable;
+import org.opentripplanner.ext.fixedlinks.FixedLinkRepository;
 import org.opentripplanner.framework.application.OTPFeature;
 import org.opentripplanner.raptor.spi.RaptorCostConverter;
 import org.opentripplanner.routing.algorithm.raptoradapter.transit.RaptorTransitData;
@@ -50,23 +51,31 @@ public class RaptorTransitDataMapper {
   private final SiteRepository siteRepository;
   private final TransferRepository transferRepository;
 
+  @Nullable
+  private final FixedLinkRepository fixedLinkRepository;
+
   private RaptorTransitDataMapper(
     TimetableRepository timetableRepository,
-    TransferRepository transferRepository
+    TransferRepository transferRepository,
+    @Nullable FixedLinkRepository fixedLinkRepository
   ) {
     this.transitService = new DefaultTransitService(timetableRepository);
     this.siteRepository = timetableRepository.getSiteRepository();
     this.transferRepository = transferRepository;
+    this.fixedLinkRepository = fixedLinkRepository;
   }
 
   public static RaptorTransitData map(
     TransitTuningParameters tuningParameters,
     TimetableRepository timetableRepository,
-    TransferRepository transferRepository
+    TransferRepository transferRepository,
+    @Nullable FixedLinkRepository fixedLinkRepository
   ) {
-    return new RaptorTransitDataMapper(timetableRepository, transferRepository).map(
-      tuningParameters
-    );
+    return new RaptorTransitDataMapper(
+      timetableRepository,
+      transferRepository,
+      fixedLinkRepository
+    ).map(tuningParameters);
   }
 
   private RaptorTransitData map(TransitTuningParameters tuningParameters) {
@@ -103,7 +112,8 @@ public class RaptorTransitDataMapper {
       transferCache,
       constrainedTransfers,
       transferIndexGenerator,
-      createStopBoardAlightTransferCosts(siteRepository, tuningParameters)
+      createStopBoardAlightTransferCosts(siteRepository, tuningParameters),
+      fixedLinkRepository
     );
   }
 

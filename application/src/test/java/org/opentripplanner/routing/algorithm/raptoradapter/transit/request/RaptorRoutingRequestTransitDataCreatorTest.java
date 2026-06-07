@@ -144,6 +144,7 @@ public class RaptorRoutingRequestTransitDataCreatorTest {
         null,
         null,
         null,
+        null,
         null
       ),
       ZonedDateTime.of(date, LocalTime.MIDNIGHT, ZoneIds.UTC)

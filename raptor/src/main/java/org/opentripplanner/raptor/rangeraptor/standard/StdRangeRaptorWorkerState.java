@@ -11,6 +11,7 @@ import org.opentripplanner.raptor.rangeraptor.standard.internalapi.BestNumberOfT
 import org.opentripplanner.raptor.rangeraptor.standard.internalapi.StopArrivalsState;
 import org.opentripplanner.raptor.rangeraptor.transit.RaptorTransitCalculator;
 import org.opentripplanner.raptor.spi.IntIterator;
+import org.opentripplanner.raptor.spi.RaptorConstants;
 import org.opentripplanner.raptor.spi.RaptorTransfer;
 import org.opentripplanner.raptor.spi.RaptorTripSchedule;
 
@@ -194,23 +195,38 @@ public final class StdRangeRaptorWorkerState<T extends RaptorTripSchedule>
   }
 
   /**
-   * @return {@code true} if the transfer loop should terminate early. The transfers are sorted
-   *     by duration, so if a transfer exceeds the time limit or the early pruning bound, so will
-   *     all later transfers also exceed the time limit or the early pruning bound.
+   * @return {@code true} if the transfer loop should terminate early. The (time-independent)
+   *     transfers are sorted by duration, so if a transfer exceeds the time limit or the early
+   *     pruning bound, so will all later transfers also exceed the time limit or the early pruning
+   *     bound. A time-dependent transfer breaks this ordering assumption (its availability depends
+   *     on the arrival time), so it never terminates the loop.
    */
   private boolean transferToStop(int arrivalTimeTransit, int fromStop, RaptorTransfer transfer) {
-    final int arrivalTime = calculator.plusDuration(
-      arrivalTimeTransit,
-      transfer.durationInSeconds()
-    );
+    final int arrivalTime = calculator.calculateTransferToStopTime(transfer, arrivalTimeTransit);
 
-    if (exceedsTimeLimit(arrivalTime)) {
+    boolean unavailable =
+      arrivalTime == RaptorConstants.TIME_NOT_SET ||
+      exceedsTimeLimit(arrivalTime) ||
+      (earlyPruning != null && earlyPruning.exceedsBound(arrivalTime));
+
+    if (transfer.isTimeDependent()) {
+      if (!unavailable) {
+        addTransferTime(fromStop, transfer, arrivalTime);
+      }
+      // Never terminate the loop on a time-dependent transfer - the duration-sorted ordering does
+      // not apply to it, so later transfers may still be reachable.
+      return false;
+    }
+
+    if (unavailable) {
       return true;
     }
-    if (earlyPruning != null && earlyPruning.exceedsBound(arrivalTime)) {
-      return true;
-    }
 
+    addTransferTime(fromStop, transfer, arrivalTime);
+    return false;
+  }
+
+  private void addTransferTime(int fromStop, RaptorTransfer transfer, int arrivalTime) {
     final int toStop = transfer.stop();
 
     if (newOverallBestTime(toStop, arrivalTime)) {
@@ -218,7 +234,6 @@ public final class StdRangeRaptorWorkerState<T extends RaptorTripSchedule>
     } else {
       stopArrivalsState.rejectNewBestTransferTime(fromStop, arrivalTime, transfer);
     }
-    return false;
   }
 
   @Override

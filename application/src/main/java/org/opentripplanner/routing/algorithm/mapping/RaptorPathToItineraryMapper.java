@@ -11,6 +11,7 @@ import org.opentripplanner.core.model.basic.Cost;
 import org.opentripplanner.core.model.i18n.NonLocalizedString;
 import org.opentripplanner.ext.carpooling.internal.CarpoolItineraryMapper;
 import org.opentripplanner.ext.carpooling.routing.CarpoolAccessEgress;
+import org.opentripplanner.ext.fixedlinks.FixedLinkTransfer;
 import org.opentripplanner.framework.application.OTPFeature;
 import org.opentripplanner.framework.model.TimeAndCost;
 import org.opentripplanner.model.GenericLocation;
@@ -344,7 +345,30 @@ public class RaptorPathToItineraryMapper<T extends TripSchedule> {
     if (raptorTransfer instanceof ViaCoordinateTransfer viaTx) {
       return mapViaCoordinateTransferLeg(pathLeg, viaTx);
     }
+    if (raptorTransfer instanceof FixedLinkTransfer) {
+      return mapFixedLinkTransferLeg(pathLeg, from, to);
+    }
     throw new IllegalArgumentException("Unknown transfer type: " + raptorTransfer.getClass());
+  }
+
+  /**
+   * Render a fixed link (sandbox {@code FixedLinks} feature) as a WALK transfer leg with its exact
+   * duration. The link subtype (TUBE, METRO, ...) is not yet surfaced as a distinct leg attribute.
+   */
+  private List<Leg> mapFixedLinkTransferLeg(TransferPathLeg<T> pathLeg, Place from, Place to) {
+    return List.of(
+      StreetLeg.of()
+        .withMode(TraverseMode.WALK)
+        .withStartTime(createZonedDateTime(pathLeg.fromTime()))
+        .withEndTime(createZonedDateTime(pathLeg.toTime()))
+        .withFrom(from)
+        .withTo(to)
+        .withDistanceMeters(0)
+        .withGeneralizedCost(toOtpDomainCost(pathLeg.c1()))
+        .withGeometry(GeometryUtils.makeLineString(from.coordinate, to.coordinate))
+        .withWalkSteps(List.of())
+        .build()
+    );
   }
 
   private List<Leg> mapEgressLeg(EgressPathLeg<T> egressPathLeg) {

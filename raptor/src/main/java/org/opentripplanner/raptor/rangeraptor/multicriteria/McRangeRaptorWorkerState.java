@@ -23,6 +23,7 @@ import org.opentripplanner.raptor.rangeraptor.multicriteria.ride.AbstractPattern
 import org.opentripplanner.raptor.rangeraptor.path.DestinationArrivalPaths;
 import org.opentripplanner.raptor.rangeraptor.transit.RaptorTransitCalculator;
 import org.opentripplanner.raptor.spi.IntIterator;
+import org.opentripplanner.raptor.spi.RaptorConstants;
 import org.opentripplanner.raptor.spi.RaptorCostCalculator;
 import org.opentripplanner.raptor.spi.RaptorTransfer;
 import org.opentripplanner.raptor.spi.RaptorTripSchedule;
@@ -224,12 +225,10 @@ public final class McRangeRaptorWorkerState<T extends RaptorTripSchedule>
     Iterable<? extends McStopArrival<T>> fromArrivals,
     RaptorTransfer transfer
   ) {
-    final int transferTimeInSeconds = transfer.durationInSeconds();
-
     for (McStopArrival<T> it : fromArrivals) {
-      int arrivalTime = it.arrivalTime() + transferTimeInSeconds;
+      int arrivalTime = transitCalculator.calculateTransferToStopTime(transfer, it.arrivalTime());
 
-      if (!exceedsTimeLimit(arrivalTime)) {
+      if (arrivalTime != RaptorConstants.TIME_NOT_SET && !exceedsTimeLimit(arrivalTime)) {
         var arrival = stopArrivalFactory.createTransferStopArrival(it, transfer, arrivalTime);
         transferArrivalsCache.add(arrival);
       }

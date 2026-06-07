@@ -168,6 +168,7 @@ public class SpeedTest {
     createRaptorTransitData(
       timetableRepository,
       transferRepository,
+      null,
       routerConfig.transitTuningConfig()
     );
 

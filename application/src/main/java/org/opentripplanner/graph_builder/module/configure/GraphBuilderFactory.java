@@ -15,6 +15,8 @@ import org.opentripplanner.ext.emission.internal.graphbuilder.EmissionGraphBuild
 import org.opentripplanner.ext.empiricaldelay.EmpiricalDelayRepository;
 import org.opentripplanner.ext.empiricaldelay.configure.EmpiricalDelayGraphBuilderModule;
 import org.opentripplanner.ext.empiricaldelay.internal.graphbuilder.EmpiricalDelayGraphBuilder;
+import org.opentripplanner.ext.fixedlinks.FixedLinkRepository;
+import org.opentripplanner.ext.fixedlinks.FixedLinksGraphBuilderModule;
 import org.opentripplanner.ext.flex.AreaStopsToVerticesMapper;
 import org.opentripplanner.ext.stopconsolidation.StopConsolidationModule;
 import org.opentripplanner.ext.stopconsolidation.StopConsolidationRepository;
@@ -101,6 +103,9 @@ public interface GraphBuilderFactory {
   @Nullable
   StopConsolidationModule stopConsolidationModule();
 
+  @Nullable
+  FixedLinksGraphBuilderModule fixedLinksModule();
+
   FareServiceFactory fareServiceFactory();
 
   VertexLinker vertexLinker();
@@ -132,6 +137,9 @@ public interface GraphBuilderFactory {
     Builder stopConsolidationRepository(
       @Nullable StopConsolidationRepository stopConsolidationRepository
     );
+
+    @BindsInstance
+    Builder fixedLinkRepository(@Nullable FixedLinkRepository fixedLinkRepository);
 
     @BindsInstance
     Builder vehicleParkingRepository(VehicleParkingRepository parkingRepository);

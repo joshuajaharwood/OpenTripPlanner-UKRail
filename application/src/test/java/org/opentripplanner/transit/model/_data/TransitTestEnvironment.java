@@ -58,7 +58,8 @@ public final class TransitTestEnvironment {
       RaptorTransitDataMapper.map(
         new TestTransitTuningParameters(),
         timetableRepository,
-        transferRepository
+        transferRepository,
+        null
       )
     );
     this.timetableRepository.setRealtimeRaptorTransitData(

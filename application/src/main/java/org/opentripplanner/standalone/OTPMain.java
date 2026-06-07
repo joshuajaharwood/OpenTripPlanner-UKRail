@@ -164,6 +164,7 @@ public class OTPMain {
         app.emissionRepository(),
         app.empiricalDelayRepository(),
         app.stopConsolidationRepository(),
+        app.fixedLinkRepository(),
         app.fareServiceFactory()
       ).save(app.graphOutputDataSource());
     }

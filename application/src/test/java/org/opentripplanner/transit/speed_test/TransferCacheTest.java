@@ -38,6 +38,7 @@ public class TransferCacheTest {
       createRaptorTransitData(
         timetableRepository,
         transferRepository,
+        null,
         routerConfig.transitTuningConfig()
       );
 

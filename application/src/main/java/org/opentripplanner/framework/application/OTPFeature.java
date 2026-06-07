@@ -138,6 +138,14 @@ public enum OTPFeature {
   ),
   DebugRasterTiles(false, true, "Enable debug raster tile API."),
   FaresV2(false, true, "Enable import of GTFS-Fares v2 data."),
+  FixedLinks(
+    false,
+    true,
+    "Add fixed links (a `links.txt` file inside a GTFS bundle) as time-dependent transfers. Used " +
+      "for UK rail station-to-station connections (e.g. TUBE, METRO) that have an authoritative " +
+      "fixed duration and a time-of-day validity window rather than being derived from street " +
+      "walking."
+  ),
   FlexRouting(false, true, "Enable FLEX routing."),
   GoogleCloudStorage(false, true, "Enable Google Cloud Storage integration."),
   MultiCriteriaGroupMaxFilter(

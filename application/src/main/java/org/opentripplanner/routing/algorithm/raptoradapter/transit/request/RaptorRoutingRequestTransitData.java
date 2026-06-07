@@ -1,5 +1,6 @@
 package org.opentripplanner.routing.algorithm.raptoradapter.transit.request;
 
+import com.google.common.collect.Iterators;
 import java.time.ZonedDateTime;
 import java.util.Arrays;
 import java.util.BitSet;
@@ -151,12 +152,30 @@ public class RaptorRoutingRequestTransitData implements RaptorTransitDataProvide
 
   @Override
   public Iterator<? extends RaptorTransfer> getTransfersFromStop(int stopIndex) {
-    return transferIndex.getForwardTransfers(stopIndex).iterator();
+    var regular = transferIndex.getForwardTransfers(stopIndex);
+    var fixedLinks = raptorTransitData.getFixedLinkForwardTransfers(stopIndex);
+    return concatFixedLinksFirst(fixedLinks, regular);
   }
 
   @Override
   public Iterator<? extends RaptorTransfer> getTransfersToStop(int stopIndex) {
-    return transferIndex.getReversedTransfers(stopIndex).iterator();
+    var regular = transferIndex.getReversedTransfers(stopIndex);
+    var fixedLinks = raptorTransitData.getFixedLinkReversedTransfers(stopIndex);
+    return concatFixedLinksFirst(fixedLinks, regular);
+  }
+
+  /**
+   * Yields the time-dependent fixed-link transfers <em>before</em> the duration-sorted regular ones,
+   * so the standard worker's sorted early-termination over the regular transfers is preserved.
+   */
+  private static Iterator<? extends RaptorTransfer> concatFixedLinksFirst(
+    List<RaptorTransfer> fixedLinks,
+    Collection<? extends RaptorTransfer> regular
+  ) {
+    if (fixedLinks.isEmpty()) {
+      return regular.iterator();
+    }
+    return Iterators.concat(fixedLinks.iterator(), regular.iterator());
   }
 
   @Override

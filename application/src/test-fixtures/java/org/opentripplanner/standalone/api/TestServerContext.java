@@ -102,6 +102,7 @@ public class TestServerContext {
     createRaptorTransitData(
       timetableRepository,
       transferRepository,
+      null,
       routerConfig.transitTuningConfig()
     );
 
