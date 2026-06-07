@@ -158,6 +158,22 @@ public interface RaptorTransitCalculator<T extends RaptorTripSchedule>
   );
 
   /**
+   * Calculate the time at the transfer target stop given the {@code sourceTime} (the arrival time at
+   * the transfer source stop). This is direction aware: a forward search asks the transfer for its
+   * {@link RaptorTransfer#earliestArrivalTime(int)} and a reverse search for its
+   * {@link RaptorTransfer#latestDepartureTime(int)}.
+   * <p>
+   * For a time-independent transfer this is equivalent to the previous
+   * {@code plusDuration(sourceTime, transfer.durationInSeconds())}. A time-dependent transfer may
+   * return {@link RaptorConstants#TIME_NOT_SET} to signal it is not available for {@code sourceTime}.
+   */
+  default int calculateTransferToStopTime(RaptorTransfer transfer, int sourceTime) {
+    return searchForward()
+      ? transfer.earliestArrivalTime(sourceTime)
+      : transfer.latestDepartureTime(sourceTime);
+  }
+
+  /**
    * This method removes the time-penalty from the given time if the provided accessEgress has
    * a time-penalty, if not the given time is returned without any change.
    * <p>

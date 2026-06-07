@@ -14,6 +14,7 @@ import javax.annotation.Nullable;
 import org.opentripplanner.core.framework.deduplicator.DeduplicatorService;
 import org.opentripplanner.ext.emission.EmissionRepository;
 import org.opentripplanner.ext.empiricaldelay.EmpiricalDelayRepository;
+import org.opentripplanner.ext.fixedlinks.FixedLinkRepository;
 import org.opentripplanner.ext.stopconsolidation.StopConsolidationRepository;
 import org.opentripplanner.framework.application.OTPFeature;
 import org.opentripplanner.framework.application.OtpAppException;
@@ -91,6 +92,7 @@ public class GraphBuilder implements Runnable {
     @Nullable EmissionRepository emissionRepository,
     @Nullable EmpiricalDelayRepository empiricalDelayRepository,
     @Nullable StopConsolidationRepository stopConsolidationRepository,
+    @Nullable FixedLinkRepository fixedLinkRepository,
     boolean loadStreetGraph,
     boolean saveStreetGraph
   ) {
@@ -113,6 +115,7 @@ public class GraphBuilder implements Runnable {
       .worldEnvelopeRepository(worldEnvelopeRepository)
       .vehicleParkingRepository(vehicleParkingService)
       .stopConsolidationRepository(stopConsolidationRepository)
+      .fixedLinkRepository(fixedLinkRepository)
       .emissionRepository(emissionRepository)
       .empiricalDelayRepository(empiricalDelayRepository)
       .fareServiceFactory(fareServiceFactory)
@@ -176,6 +179,9 @@ public class GraphBuilder implements Runnable {
     if (hasTransitData) {
       // Add links to flex areas after the streets has been split, so that also the split edges are connected
       graphBuilder.addModuleOptional(factory.areaStopsToVerticesMapper(), OTPFeature.FlexRouting);
+
+      // Add fixed links (links.txt) as time-dependent transfers.
+      graphBuilder.addModuleOptional(factory.fixedLinksModule(), OTPFeature.FixedLinks);
 
       // This module will use streets or straight line distance depending on whether OSM data is found in the graph.
       graphBuilder.addModule(factory.directTransferGenerator());

@@ -7,6 +7,7 @@ import org.opentripplanner.datastore.api.DataSource;
 import org.opentripplanner.ext.carpooling.CarpoolingRepository;
 import org.opentripplanner.ext.emission.EmissionRepository;
 import org.opentripplanner.ext.empiricaldelay.EmpiricalDelayRepository;
+import org.opentripplanner.ext.fixedlinks.FixedLinkRepository;
 import org.opentripplanner.ext.stopconsolidation.StopConsolidationRepository;
 import org.opentripplanner.framework.application.LogMDCSupport;
 import org.opentripplanner.framework.application.OTPFeature;
@@ -94,6 +95,7 @@ public class ConstructApplication {
     @Nullable EmpiricalDelayRepository empiricalDelayRepository,
     VehicleParkingRepository vehicleParkingRepository,
     @Nullable StopConsolidationRepository stopConsolidationRepository,
+    @Nullable FixedLinkRepository fixedLinkRepository,
     StreetRepository streetRepository,
     FareServiceFactory fareServiceFactory
   ) {
@@ -114,6 +116,7 @@ public class ConstructApplication {
       .empiricalDelayRepository(empiricalDelayRepository)
       .dataImportIssueSummary(issueSummary)
       .stopConsolidationRepository(stopConsolidationRepository)
+      .fixedLinkRepository(fixedLinkRepository)
       .streetStreetRepository(streetRepository)
       .schema(config.routerConfig().routingRequestDefaults())
       .fareServiceFactory(fareServiceFactory)
@@ -156,6 +159,7 @@ public class ConstructApplication {
       factory.emissionRepository(),
       factory.empiricalDelayRepository(),
       factory.stopConsolidationRepository(),
+      factory.fixedLinkRepository(),
       cli.doLoadStreetGraph(),
       cli.doSaveStreetGraph()
     );
@@ -189,6 +193,7 @@ public class ConstructApplication {
     createRaptorTransitData(
       timetableRepository(),
       transferRepository(),
+      factory.fixedLinkRepository(),
       routerConfig().transitTuningConfig()
     );
 
@@ -236,6 +241,7 @@ public class ConstructApplication {
   public static void createRaptorTransitData(
     TimetableRepository timetableRepository,
     TransferRepository transferRepository,
+    @Nullable FixedLinkRepository fixedLinkRepository,
     TransitTuningParameters tuningParameters
   ) {
     if (!timetableRepository.hasTransit() || !timetableRepository.isIndexed()) {
@@ -245,7 +251,12 @@ public class ConstructApplication {
     }
     LOG.info("Creating transit layer for Raptor routing.");
     timetableRepository.setRaptorTransitData(
-      RaptorTransitDataMapper.map(tuningParameters, timetableRepository, transferRepository)
+      RaptorTransitDataMapper.map(
+        tuningParameters,
+        timetableRepository,
+        transferRepository,
+        fixedLinkRepository
+      )
     );
     timetableRepository.setRealtimeRaptorTransitData(
       new RaptorTransitData(timetableRepository.getRaptorTransitData())
@@ -299,6 +310,11 @@ public class ConstructApplication {
 
   public StopConsolidationRepository stopConsolidationRepository() {
     return factory.stopConsolidationRepository();
+  }
+
+  @Nullable
+  public FixedLinkRepository fixedLinkRepository() {
+    return factory.fixedLinkRepository();
   }
 
   public StreetRepository streetRepository() {

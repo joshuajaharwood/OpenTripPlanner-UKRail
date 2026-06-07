@@ -272,6 +272,7 @@ public class GraphSerializationTest {
       emissionRepository,
       empiricalDelayRepository,
       null,
+      null,
       new GtfsFareServiceFactory()
     );
     serializedObj.save(new FileDataSource(tempFile, FileType.GRAPH));

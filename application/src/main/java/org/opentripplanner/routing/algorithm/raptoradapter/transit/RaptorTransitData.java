@@ -8,6 +8,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 import javax.annotation.Nullable;
+import org.opentripplanner.ext.fixedlinks.FixedLinkRepository;
+import org.opentripplanner.raptor.spi.RaptorTransfer;
 import org.opentripplanner.routing.algorithm.raptoradapter.transit.request.transfercache.RaptorRequestTransferCache;
 import org.opentripplanner.routing.api.request.RouteRequest;
 import org.opentripplanner.transfer.constrained.ConstrainedTransferService;
@@ -57,6 +59,13 @@ public class RaptorTransitData {
   private final int[] stopBoardAlightTransferCosts;
 
   /**
+   * Time-dependent fixed-link transfers (sandbox {@code FixedLinks} feature), indexed by stop. Empty
+   * when the feature is off.
+   */
+  @Nullable
+  private final FixedLinkRepository fixedLinkRepository;
+
+  /**
    * Makes a shallow copy of the RaptorTransitData, except for the tripPatternsForDate, where a shallow
    * copy of the HashMap is made. This is sufficient, as the RealTimeRaptorTransitDataUpdater will replace entire
    * keys and their values in the map.
@@ -70,7 +79,8 @@ public class RaptorTransitData {
       raptorTransitData.transferCache,
       raptorTransitData.constrainedTransfers,
       raptorTransitData.transferIndexGenerator,
-      raptorTransitData.stopBoardAlightTransferCosts
+      raptorTransitData.stopBoardAlightTransferCosts,
+      raptorTransitData.fixedLinkRepository
     );
   }
 
@@ -82,7 +92,8 @@ public class RaptorTransitData {
     RaptorRequestTransferCache transferCache,
     ConstrainedTransfersForPatterns constrainedTransfers,
     TransferIndexGenerator transferIndexGenerator,
-    @Nullable int[] stopBoardAlightTransferCosts
+    @Nullable int[] stopBoardAlightTransferCosts,
+    @Nullable FixedLinkRepository fixedLinkRepository
   ) {
     this.tripPatternsRunningOnDate = new HashMap<>(tripPatternsRunningOnDate);
     this.transfersByStopIndex = transfersByStopIndex;
@@ -92,6 +103,23 @@ public class RaptorTransitData {
     this.constrainedTransfers = constrainedTransfers;
     this.transferIndexGenerator = transferIndexGenerator;
     this.stopBoardAlightTransferCosts = stopBoardAlightTransferCosts;
+    this.fixedLinkRepository = fixedLinkRepository;
+  }
+
+  /**
+   * Time-dependent fixed-link transfers departing the given stop (forward search), or empty when the
+   * {@code FixedLinks} feature is off.
+   */
+  public List<RaptorTransfer> getFixedLinkForwardTransfers(int stop) {
+    return fixedLinkRepository == null ? List.of() : fixedLinkRepository.forwardTransfers(stop);
+  }
+
+  /**
+   * Time-dependent fixed-link transfers for the given stop (reverse search), or empty when the
+   * {@code FixedLinks} feature is off.
+   */
+  public List<RaptorTransfer> getFixedLinkReversedTransfers(int stop) {
+    return fixedLinkRepository == null ? List.of() : fixedLinkRepository.reversedTransfers(stop);
   }
 
   @Nullable

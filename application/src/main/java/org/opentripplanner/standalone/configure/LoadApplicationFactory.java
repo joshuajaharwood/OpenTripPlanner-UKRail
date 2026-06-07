@@ -12,6 +12,8 @@ import org.opentripplanner.ext.emission.configure.EmissionRepositoryModule;
 import org.opentripplanner.ext.empiricaldelay.EmpiricalDelayRepository;
 import org.opentripplanner.ext.empiricaldelay.configure.EmpiricalDelayRepositoryModule;
 import org.opentripplanner.ext.fares.configure.FareModule;
+import org.opentripplanner.ext.fixedlinks.FixedLinkRepository;
+import org.opentripplanner.ext.fixedlinks.configure.FixedLinkRepositoryModule;
 import org.opentripplanner.ext.stopconsolidation.StopConsolidationRepository;
 import org.opentripplanner.ext.stopconsolidation.configure.StopConsolidationRepositoryModule;
 import org.opentripplanner.graph_builder.GraphBuilderDataSources;
@@ -51,6 +53,7 @@ import org.opentripplanner.transit.service.TimetableRepository;
     EmissionRepositoryModule.class,
     EmpiricalDelayRepositoryModule.class,
     StopConsolidationRepositoryModule.class,
+    FixedLinkRepositoryModule.class,
     StreetRepositoryModule.class,
     TransferRepositoryModule.class,
     VehicleParkingRepositoryModule.class,
@@ -93,6 +96,9 @@ public interface LoadApplicationFactory {
 
   @Singleton
   StopConsolidationRepository emptyStopConsolidationRepository();
+
+  @Singleton
+  FixedLinkRepository emptyFixedLinkRepository();
 
   @Singleton
   StreetRepository emptyStreetRepository();

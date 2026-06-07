@@ -13,6 +13,8 @@ import org.opentripplanner.datastore.api.CompositeDataSource;
 import org.opentripplanner.datastore.api.DataSource;
 import org.opentripplanner.ext.dataoverlay.EdgeUpdaterModule;
 import org.opentripplanner.ext.dataoverlay.configure.DataOverlayFactory;
+import org.opentripplanner.ext.fixedlinks.FixedLinkRepository;
+import org.opentripplanner.ext.fixedlinks.FixedLinksGraphBuilderModule;
 import org.opentripplanner.ext.stopconsolidation.StopConsolidationModule;
 import org.opentripplanner.ext.stopconsolidation.StopConsolidationRepository;
 import org.opentripplanner.ext.transferanalyzer.DirectTransferAnalyzer;
@@ -349,6 +351,30 @@ public class GraphBuilderModules {
       .stopConsolidation()
       .map(ds -> StopConsolidationModule.of(timetableRepository, repo, ds))
       .orElse(null);
+  }
+
+  @Provides
+  @Singleton
+  @Nullable
+  static FixedLinksGraphBuilderModule provideFixedLinksModule(
+    GraphBuilderDataSources dataSources,
+    TimetableRepository timetableRepository,
+    @Nullable FixedLinkRepository fixedLinkRepository,
+    DataImportIssueStore issueStore
+  ) {
+    if (fixedLinkRepository == null) {
+      return null;
+    }
+    List<GtfsBundle> gtfsBundles = new ArrayList<>();
+    for (var gtfsData : dataSources.getGtfsConfiguredDataSource()) {
+      gtfsBundles.add(new GtfsBundle(gtfsData.dataSource(), gtfsData.config()));
+    }
+    return new FixedLinksGraphBuilderModule(
+      gtfsBundles,
+      timetableRepository.getSiteRepository(),
+      fixedLinkRepository,
+      issueStore
+    );
   }
 
   @Provides

@@ -221,6 +221,7 @@ public abstract class GtfsTest {
     createRaptorTransitData(
       timetableRepository,
       transferRepository,
+      null,
       RouterConfig.DEFAULT.transitTuningConfig()
     );
 
